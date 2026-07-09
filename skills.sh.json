@@ -1,0 +1,13 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "groupings": [
+    {
+      "title": "Web3 Security",
+      "skills": ["solidity-audit", "onchain-analysis"]
+    },
+    {
+      "title": "DeFi Ops",
+      "skills": ["defi-monitor"]
+    }
+  ]
+}
