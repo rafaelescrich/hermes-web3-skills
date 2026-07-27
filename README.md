@@ -1,6 +1,6 @@
-# Hermes Web3 Skills
+# Hermes / David Agent Skills
 
-Skills cripto/web3 para o [Hermes Agent](https://github.com/NousResearch/hermes-agent) (Nous Research), no formato `SKILL.md` do padrão aberto [agentskills.io](https://agentskills.io).
+Skills no formato `SKILL.md` do padrão aberto [agentskills.io](https://agentskills.io), instaláveis no [Hermes Agent](https://github.com/NousResearch/hermes-agent) e no [David](https://github.com/rafaelescrich/david) via o mesmo modelo de **tap** GitHub.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
@@ -9,6 +9,7 @@ Skills cripto/web3 para o [Hermes Agent](https://github.com/NousResearch/hermes-
 | [`solidity-audit`](skills/solidity-audit/SKILL.md) | Auditoria de smart contracts Solidity — reentrância, access control, oráculos, PoC com Foundry |
 | [`onchain-analysis`](skills/onchain-analysis/SKILL.md) | Rastrear e decodificar atividade on-chain de um endereço/tx (`cast` + Etherscan) |
 | [`defi-monitor`](skills/defi-monitor/SKILL.md) | Monitorar health factor / preço de posições DeFi e alertar via cron |
+| [`fundraising-advisor`](skills/fundraising-advisor/SKILL.md) | Função completa de fundraising — 40 playbooks de VC, deck, outreach, meeting e diligence |
 
 ## Estrutura
 
@@ -16,79 +17,82 @@ Skills cripto/web3 para o [Hermes Agent](https://github.com/NousResearch/hermes-
 skills/
 ├── solidity-audit/SKILL.md
 ├── onchain-analysis/SKILL.md
-└── defi-monitor/SKILL.md
+├── defi-monitor/SKILL.md
+└── fundraising-advisor/
+    ├── SKILL.md
+    └── references/          # narrative, deck, outreach, …
 scripts/validate_skills.py   # valida o formato das skills
-skills.sh.json               # agrupamento por categoria (Skills Hub)
+skills.sh.json               # agrupamento por categoria (Skills Hub / skills.sh)
 ```
 
-## Instalar
+## Instalar no Hermes
 
-### Opção A — como tap do Hermes (recomendado)
+### Opção A — como tap (recomendado)
 
 ```bash
 hermes skills tap add rafaelescrich/hermes-web3-skills
-hermes skills search solidity
+hermes skills search fundraising
+hermes skills install rafaelescrich/hermes-web3-skills/fundraising-advisor
 hermes skills install rafaelescrich/hermes-web3-skills/solidity-audit
-hermes skills install rafaelescrich/hermes-web3-skills/onchain-analysis
-hermes skills install rafaelescrich/hermes-web3-skills/defi-monitor
 ```
 
-### Opção B — instalar uma skill direto do GitHub (sem adicionar o tap)
+### Opção B — instalar direto do GitHub (sem tap)
 
 ```bash
-hermes skills install rafaelescrich/hermes-web3-skills/solidity-audit
+hermes skills install rafaelescrich/hermes-web3-skills/fundraising-advisor
 ```
 
-### Opção C — cópia manual (dev local)
+### Opção C — cópia manual
 
 ```bash
 git clone https://github.com/rafaelescrich/hermes-web3-skills
-cp -r hermes-web3-skills/skills/* ~/.hermes/skills/web3/
+cp -r hermes-web3-skills/skills/fundraising-advisor ~/.hermes/skills/
+cp -r hermes-web3-skills/skills/solidity-audit ~/.hermes/skills/web3/
 ```
 
-Cada skill vira um slash command automaticamente:
+## Instalar no David
+
+David usa o mesmo identificador Hermes (`owner/repo/skill`) e o mesmo arquivo de taps:
+
+```bash
+david skills tap add rafaelescrich/hermes-web3-skills
+david skills install rafaelescrich/hermes-web3-skills/fundraising-advisor --global
+david skills list
+```
+
+Ou clone direto:
+
+```bash
+david skills install https://github.com/rafaelescrich/hermes-web3-skills.git --global
+```
+
+## Slash commands (Hermes)
 
 ```
-/solidity-audit  audita ./src/Vault.sol
-/onchain-analysis  decodifica a tx 0x9f... e segue os fundos
-/defi-monitor  checa minha posição na Aave 0xabc...
+/fundraising-advisor  review my seed deck and tell me if a partner would reply
+/solidity-audit       audita ./src/Vault.sol
+/onchain-analysis     decodifica a tx 0x9f... e segue os fundos
+/defi-monitor         checa minha posição na Aave 0xabc...
 ```
 
-## Requisitos
+## Requisitos (skills Web3)
 
 - **Foundry** (`cast`, `forge`) — `curl -L https://foundry.paradigm.xyz | bash && foundryup`
 - **Slither** (para `solidity-audit`) — `pip install slither-analyzer`
 - **ETHERSCAN_API_KEY** (opcional) para labels/ABIs em `onchain-analysis`
 
-## Testar / validar
+`fundraising-advisor` é instruction-only (sem shell/tool obrigatório).
 
-Validação de formato (frontmatter, nomes, seções, cercas de código):
+## Testar / validar
 
 ```bash
 pip install pyyaml
 python3 scripts/validate_skills.py
 ```
 
-Teste funcional (na sua máquina, com Foundry instalado):
-
-```bash
-# onchain-analysis — classificar um endereço
-export ETH_RPC_URL="https://eth.llamarpc.com"
-cast code 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48   # USDC → deve retornar bytecode
-
-# solidity-audit — smoke test do toolchain
-forge --version && slither --version
-
-# defi-monitor — ler health factor na Aave v3 mainnet
-cast call 0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2 \
-  "getUserAccountData(address)(uint256,uint256,uint256,uint256,uint256,uint256)" <seu_endereco>
-```
-
-Depois, o teste de ponta a ponta é rodar cada slash command dentro do Hermes e conferir que o agente segue o Procedure da skill.
-
 ## Segurança
 
-As skills executam ferramentas locais (`cast`, `forge`, `slither`, `curl`). Revise antes de rodar em ambientes sensíveis. Nenhuma skill escreve chaves em disco; `ETHERSCAN_API_KEY` é lido do ambiente. Divulgação responsável de vulnerabilidades: abra uma issue sem detalhes sensíveis e combine um canal privado.
+As skills Web3 executam ferramentas locais (`cast`, `forge`, `slither`, `curl`). Revise antes de rodar em ambientes sensíveis. Divulgação responsável: abra uma issue sem detalhes sensíveis.
 
 ## Licença
 
